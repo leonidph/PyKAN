@@ -380,6 +380,8 @@ void mainSimpleNet(TaskExecutor &executor)
     }
 }
 
+nlohmann::json ComplexKan(nlohmann::json params);
+void ComplexKanExecute(TaskExecutor &executor);
 
 int main()
 {
@@ -391,11 +393,13 @@ int main()
     executor.AddFunctionalty("RNN",funcRNN);
     executor.AddFunctionalty("Chebyshev",funcChebyshev);
     executor.AddFunctionalty("Simple",SimpleFunc);
+    executor.AddFunctionalty("CXKAN",ComplexKan);
     //mainKan4(executor);
     //mainChebyshevKAN(executor,1);
 
-    mainKAN(executor);
+    //mainKAN(executor);
     //mainSimpleNet(executor);
     //mainRNN(executor);
+    ComplexKanExecute(executor);
     return 0;
 }

@@ -29,7 +29,8 @@ add_executable(kanTorch
                 simpleNet.h simpleNet.cpp
                 simpleFunc.h simpleFunc.cpp
                 chebkan.cpp chebkan.hpp
-                kan4.h kan4.cpp)
+                kan4.h kan4.cpp
+                test_complex_kan.cpp complex_kan.h)
 target_link_libraries(${PROJECT_NAME}  "${TORCH_LIBRARIES}"  ${OpenCV_LIBS} )
 
 
