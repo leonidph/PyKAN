@@ -20,10 +20,19 @@ struct Cx
         : re(r), im(i)
     {
     }
+    void createFromTensor (const torch::Tensor& t)
+    {
+        re = t[0];
+        im = t[1];
+    }
 
     explicit Cx(const torch::Tensor& r)
         : re(r), im(torch::zeros_like(r))
     {
+    }
+    torch::Tensor tensor()
+    {
+        return torch::stack({re, im});
     }
 };
 

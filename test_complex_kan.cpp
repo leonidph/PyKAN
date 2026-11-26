@@ -12,7 +12,7 @@ static Cx make_grid(int n, double lo, double hi) {
     return {grids[0].reshape({-1, 1}), grids[1].reshape({-1, 1})};
 }
 
-static Cx target_exp(const Cx& z)
+static Cx target_exp1(const Cx& z)
 {
 /*    auto ex = torch::exp(z.re);
     return {ex * torch::cos(z.im) , ex * torch::sin(z.im)};*/
@@ -21,6 +21,16 @@ static Cx target_exp(const Cx& z)
 /*    return pow(z,3) + (double)10.0; */
     return sin(z);
 }
+static Cx target_exp2(const Cx& z)
+{
+  return pow(z,3) + (double)10.0;
+
+}
+static Cx target_exp3(const Cx& z)
+{
+    return pow(z,3);
+}
+
 
 static Cx target_conjugate(const Cx& z) {
     return {z.re, -z.im};
@@ -93,16 +103,25 @@ nlohmann::json ComplexKan(nlohmann::json params)
     torch::Device device( torch::kCPU);
 
     HolomorphicKAN holomorphic(1, 1, 20);
-    auto cmInput = make_grid(1000, -0.8, 0.8);
-    auto cmExpectation = target_exp(cmInput);
+
+    torch::Tensor tInput = params["X"];
+    Cx  cmInput;
+    cmInput.createFromTensor(tInput);
 
 
-    float errA = train(holomorphic, cmInput,cmExpectation , 5000, 0.021);
+    Cx cmExpectation;
+    cmExpectation.createFromTensor(params["Y"]);
+
+
+
+    float errA = train(holomorphic, cmInput,cmExpectation , 1000, 0.021);
     torch::save(holomorphic, "holomorphic.pt");
-    std::string explanation=" HolomorphicKAN finished , last error  - " + std::to_string(errA);
+    std::string explanation=" HolomorphicKAN finished , last error  - " + std::to_string(errA) + " data set - "+ params["data_set"].get<std::string>();
             /* "layers-" + std::to_string(params["layers"].get<int>() )+
                     " InternalSize - " + std::to_string(params["intSize"].get<int>())  +
             " Real Epochs - " +std::to_string(epoch) ;*/
+
+    torch::save(holomorphic,params["save_name"]);
 
     params["explanation"] =explanation;
     params["loss_result"] =errA;
@@ -118,6 +137,20 @@ void ComplexKanExecute(TaskExecutor &executor)
     nlohmann::json prm;
     std::set<uint64_t> tasksID;
 
+    auto cmInput = make_grid(4000, -0.8, 0.8);
+    auto cmExpectation1 = target_exp1(cmInput);
+    auto cmExpectation2 = target_exp2(cmInput);
+    auto cmExpectation3 = target_exp3(cmInput);
+    std::vector<Cx> expRes={cmExpectation1,cmExpectation2,cmExpectation3};
+
+    for(int i=0;i<3;i++)
+    {
+       prm["X"] = cmInput.tensor();
+       prm["Y"] = expRes[i].tensor();
+       prm["save_name"] = std::string("cm_kan")+ std::to_string(i+1)+".pt";
+       prm["data_set"] = std::string("set ")+ std::to_string(i+1);
+       tasksID.insert(executor.PushTask("CXKAN",prm));
+    }
     // KAN data set
 /*    auto X = torch::linspace(-2,3,1000).view({-1,1});
     auto Y = torch::sin(3*X);
@@ -144,8 +177,6 @@ void ComplexKanExecute(TaskExecutor &executor)
             }
 
 */
-    for(int i=0;i<5;i++)
-       tasksID.insert(executor.PushTask("CXKAN",prm));
 
 
     std::this_thread::sleep_for(std::chrono::seconds(2));

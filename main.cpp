@@ -387,7 +387,7 @@ int main()
 {
     std::cout << "LibTorch Version: " << TORCH_VERSION << std::endl;
 
-    TaskExecutor executor(2);
+    TaskExecutor executor(3);
     executor.AddFunctionalty("KAN",funcKAN);
     executor.AddFunctionalty("KAN4",funcKAN4);
     executor.AddFunctionalty("RNN",funcRNN);
